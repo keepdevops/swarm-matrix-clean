@@ -312,7 +312,9 @@ main() {
   fi
 
   tmp="$(mktemp -d)"
-  trap 'rm -rf "$tmp"' EXIT
+  # Use a global so the EXIT trap still sees the path under `set -u`.
+  SMC_INSTALL_TMP="$tmp"
+  trap 'rm -rf "${SMC_INSTALL_TMP:-}"' EXIT
 
   info "Downloading ${archive_name}"
   # shellcheck disable=SC2046
