@@ -456,6 +456,7 @@ export MATRIX_SAFE_MODELS_DIR="${models_dir}"
 export MATRIX_SAFE_LLAMA_SERVER="${server}"
 export SWARM_MATRIX_CLEAN_HOME="${INSTALL_ROOT}"
 export SWARM_MATRIX_CLEAN_CURRENT="${current}"
+export LD_LIBRARY_PATH="${INSTALL_ROOT}/bin\${LD_LIBRARY_PATH:+:\${LD_LIBRARY_PATH}}"
 EOF
 
   default_agent="${current}/config/agents/default.json"
