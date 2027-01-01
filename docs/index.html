@@ -175,49 +175,33 @@
     <section class="section" id="start" aria-labelledby="start-title">
       <div class="wrap">
         <p class="kicker">Quick start</p>
-        <h2 id="start-title">Install the control plane, then run an agent.</h2>
+        <h2 id="start-title">One-command install, then run an agent.</h2>
         <p class="section-lead">
-          Install from GitHub Releases via <code>install.sh</code>. Core runtime deps are httpx, pydantic, fastapi, and uvicorn. Optional engines stay opt-in. CI exercises Python&nbsp;3.10-3.12 on Ubuntu and macOS. You also need model weights on disk and, for <code>llama_cpp_binary</code>, a built <code>llama-server</code>.
+          One curl installs the release package, Python venv, a prebuilt <code>llama-server</code>, and a small default GGUF. Paths are written for you. Supported installer platforms: Linux x86_64/arm64 and macOS arm64.
         </p>
         <div class="commands">
-          <pre class="command"><code><span class="cmt"># Install the latest release package (Linux / macOS)</span>
+          <pre class="command"><code><span class="cmt"># One command (add --yes to allow sudo without a prompt)</span>
 curl -fsSL https://keepdevops.github.io/swarm-matrix-clean/install.sh | bash
 
-<span class="cmt"># Point at local model weights (no auto-download)</span>
-export MATRIX_SAFE_MODELS_DIR=/path/to/models
-
-<span class="cmt"># Optional engines into the install venv</span>
-<span class="cmt"># ~/.swarm-matrix-clean/current/.venv/bin/pip install llama-cpp-python</span>
-<span class="cmt"># ~/.swarm-matrix-clean/current/.venv/bin/pip install mlx-lm              # Apple Silicon</span>
-<span class="cmt"># ~/.swarm-matrix-clean/current/.venv/bin/pip install vllm                # CUDA / ROCm</span>
-<span class="cmt"># ~/.swarm-matrix-clean/current/.venv/bin/pip install exllamav2           # CUDA / ROCm</span>
-<span class="cmt"># ~/.swarm-matrix-clean/current/.venv/bin/pip install transformers torch  # portable path</span></code></pre>
-          <pre class="command"><code><span class="cmt"># CLI from the release package</span>
+<span class="cmt"># Non-interactive</span>
+curl -fsSL https://keepdevops.github.io/swarm-matrix-clean/install.sh | bash -s -- --yes</code></pre>
+          <pre class="command"><code><span class="cmt"># After install (no manual exports)</span>
 matrix-safe --list-backends
 
-matrix-safe -a config/agents/developer.json \
-    --prompt "// fast inverse square root\n"
+matrix-safe -a config/agents/default.json \
+    --prompt "hello\n"
 
-matrix-safe -a config/agents/developer.json \
-    --backend llama_cpp_python --temperature 0.0</code></pre>
-          <pre class="command"><code><span class="cmt"># Local stack helpers shipped in the release</span>
+matrix-safe-server</code></pre>
+          <pre class="command"><code><span class="cmt"># Optional helpers</span>
 matrix-safe-check
 matrix-safe-launch
 matrix-safe-shutdown
 
-<span class="cmt"># Or start the API alone (binds 127.0.0.1:8765)</span>
-matrix-safe-server
-
-<span class="cmt"># Docker: build from an unpacked release that includes Dockerfile</span>
-<span class="cmt"># docker build -t matrix-safe:local .</span>
-<span class="cmt"># docker run --rm -p 8765:8765 -v /path/to/models:/models:ro matrix-safe:local</span></code></pre>
+<span class="cmt"># Skip the default GGUF download</span>
+<span class="cmt"># curl ... | bash -s -- --yes --no-models</span></code></pre>
         </div>
         <p class="quick-note">
-          Release packages include agent configs such as
-          <code>developer.json</code>, <code>reviewer.json</code>, <code>local-coder.json</code>,
-          <code>local-coder-14b.json</code>, <code>local-mlx.json</code>,
-          <code>docker-gemma2b.json</code>, and <code>docker-coder-14b.json</code>.
-          Full install detail:
+          Full detail:
           <a href="https://github.com/keepdevops/swarm-matrix-clean/blob/main/INSTALL.md">INSTALL.md</a>
           and
           <a href="https://github.com/keepdevops/swarm-matrix-clean/blob/main/README.md">README.md</a>.

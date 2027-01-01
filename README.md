@@ -8,48 +8,48 @@ Air-gapped, multi-engine inference scaffolding for local LLMs. One Python contro
 
 https://keepdevops.github.io/swarm-matrix-clean/
 
-## Install
+## Install (one command)
 
 ```bash
 curl -fsSL https://keepdevops.github.io/swarm-matrix-clean/install.sh | bash
 ```
 
-Or from a clone of this repository:
+Non-interactive (allows sudo for missing packages without a prompt):
 
 ```bash
-./install.sh
-./install.sh --dry-run
-./install.sh --version 0.1.0
+curl -fsSL https://keepdevops.github.io/swarm-matrix-clean/install.sh | bash -s -- --yes
+```
+
+That single command detects your OS/arch, installs missing Python 3.10-3.12 + venv if needed, downloads the latest release package, installs a prebuilt `llama-server` from `ggml-org/llama.cpp`, creates `~/.swarm-matrix-clean/models` with a small default GGUF (unless `--no-models`), writes env so you do not export paths by hand, adds launchers under `~/.local/bin`, and runs a health check.
+
+```bash
+./install.sh --yes
+./install.sh --yes --no-models
+./install.sh --version 0.2.0
 ./install.sh --uninstall
 ```
 
-The installer downloads `swarm-matrix-clean-<version>.tar.gz` plus `SHA256SUMS` from `keepdevops/swarm-matrix-clean` Releases, verifies the checksum, unpacks into `~/.swarm-matrix-clean/<version>/`, creates a Python venv, installs core `requirements.txt`, points `~/.swarm-matrix-clean/current` at that version, and links launchers under `~/.local/bin`.
-
-See [INSTALL.md](INSTALL.md) for platform steps.
+See [INSTALL.md](INSTALL.md) for details.
 
 ## System requirements
 
-From the project build and CI setup:
+Automated by the installer when missing (with one sudo confirmation, or `--yes`):
 
-| Requirement | Notes |
-|-------------|--------|
-| **Python 3.10+** | CI covers 3.10, 3.11, and 3.12 on **Ubuntu** and **macOS** |
-| **Core pip packages** | httpx, pydantic, fastapi, uvicorn |
-| **Models on disk** | Set `MATRIX_SAFE_MODELS_DIR` (default documented path: `/Users/Shared/llama/models`). No auto-download |
-| **Optional engines** | `llama-cpp-python`, `mlx-lm` (Apple Silicon), `vllm` / `exllamav2` (CUDA/ROCm), `transformers`+`torch` |
-| **llama_cpp_binary** | Needs a built `llama-server` (`MATRIX_SAFE_LLAMA_SERVER` or per-agent path) |
-| **Optional UI** | Node/npm for the Vite frontend path used by `matrix-safe-launch` |
-| **Docker** | Optional image using `llama_cpp_python` CPU; mount models at `/models` |
+| Piece | Platforms |
+|-------|-----------|
+| Python 3.10-3.12 + venv | Linux (apt/dnf), macOS (Homebrew) |
+| `llama-server` prebuild | Linux x86_64, Linux arm64, macOS arm64 |
+| Default GGUF | Downloaded into `~/.swarm-matrix-clean/models` |
+| `mlx-lm` | macOS arm64 only (venv extra) |
 
-**Scripted installer platforms:** Linux and macOS. Windows is not documented or supported by the installer.
+**Not automated:** macOS x86_64 llama-server (no ggml-org prebuild), Windows, CUDA/ROCm optional engines (`vllm`, `exllamav2`), and Node/npm for the optional Vite UI.
 
 ## Quick start (after install)
 
 ```bash
-export MATRIX_SAFE_MODELS_DIR=/path/to/models
 matrix-safe --list-backends
-matrix-safe -a config/agents/developer.json --prompt "// fast inverse square root\n"
-matrix-safe-launch   # FastAPI + Vite UI helpers from the release
+matrix-safe -a config/agents/default.json --prompt "hello\n"
+matrix-safe-server   # http://127.0.0.1:8765/api/health
 ```
 
 ## Releases
