@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>matrix-safe, Air-gapped multi-engine inference for local LLMs</title>
+  <meta name="description" content="matrix-safe is air-gapped multi-engine inference scaffolding for local LLMs: one Python control plane over six interchangeable backends. By Bret Kuhne, Coficube LLC." />
+  <meta name="author" content="Bret Kuhne, Coficube LLC" />
+  <link rel="canonical" href="https://keepdevops.github.io/swarm-matrix-clean/" />
+  <meta property="og:title" content="matrix-safe, Air-gapped multi-engine inference" />
+  <meta property="og:description" content="One Python control plane drives six interchangeable local LLM backends. Open source Apache-2.0." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://keepdevops.github.io/swarm-matrix-clean/" />
+  <meta property="og:image" content="https://keepdevops.github.io/swarm-matrix-clean/assets/mark.svg" />
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="matrix-safe home">
+        <img src="assets/mark.svg" width="34" height="34" alt="" />
+        matrix-safe
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#demo">Demo</a>
+        <a href="#features">Features</a>
+        <a href="#how">Architecture</a>
+        <a href="#start">Quick start</a>
+        <a href="#requirements">Requirements</a>
+        <a href="https://github.com/keepdevops/swarm-matrix-clean/releases">Releases</a>
+        <a href="https://github.com/keepdevops/swarm-matrix-clean">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-plane" aria-hidden="true">
+        <img src="assets/mark.svg" width="512" height="512" alt="" />
+      </div>
+      <div class="wrap">
+        <div class="hero-inner">
+          <div class="brand-lockup">
+            <img src="assets/mark.svg" width="64" height="64" alt="" />
+            <span>matrix-safe</span>
+          </div>
+          <h1 id="hero-title">Air-gapped multi-engine inference for local LLMs.</h1>
+          <p class="lede">
+            One Python control plane drives six interchangeable backends. Swapping engines is a config-only change, the rest of the stack never needs to know which engine is running.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#start">Quick start</a>
+            <a class="btn btn-ghost" href="https://github.com/keepdevops/swarm-matrix-clean">View on GitHub</a>
+          </div>
+          <p class="owner-line">By <strong>Bret Kuhne</strong>, Coficube LLC · Apache-2.0</p>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="section" id="demo" aria-labelledby="demo-title">
+      <div class="wrap">
+        <p class="kicker">Demo</p>
+        <h2 id="demo-title">See it in action.</h2>
+        <p class="section-lead">A short narrated recording of the running matrix-safe editor generating from a local model.</p>
+        <figure class="demo-figure">
+          <video controls playsinline preload="metadata" poster="assets/demo-poster.jpg" width="1280" height="720">
+            <source src="assets/demo.mp4" type="video/mp4" />
+            Your browser does not support HTML5 video.
+          </video>
+          <figcaption>matrix-safe picks a local Qwen 0.5B agent, runs a short prompt, and streams the answer in the output pane.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <p class="kicker">Key features</p>
+        <h2 id="features-title">Claims that match this repository.</h2>
+        <p class="section-lead">
+          Everything below matches the shipped control plane: backends, orchestration, <code>run_agent.py</code>, the FastAPI server, and the matrix scripts, not aspirational copy. The product name is <strong>matrix-safe</strong>; this public GitHub repo (<code>swarm-matrix-clean</code>) holds the website, installer, and release packages.</p>
+        <ul class="feature-list">
+          <li>
+            <span class="mark" aria-hidden="true"></span>
+            <div>
+              <h3>Six interchangeable backends</h3>
+              <p><code>BackendManager._registry</code> registers <code>llama_cpp_binary</code>, <code>llama_cpp_python</code>, <code>mlx</code>, <code>vllm</code>, <code>exllamav2</code>, and <code>transformers</code>. Each implements the shared <code>InferenceBackend</code> contract in <code>backends/base.py</code>.</p>
+            </div>
+          </li>
+          <li>
+            <span class="mark" aria-hidden="true"></span>
+            <div>
+              <h3>LRU hot-swap control plane</h3>
+              <p><code>orchestration/manager.py</code> keeps up to <code>max_resident</code> engines warm (default&nbsp;1), acquires under an <code>asyncio.Lock</code>, and evicts the LRU when a different target is needed.</p>
+            </div>
+          </li>
+          <li>
+            <span class="mark" aria-hidden="true"></span>
+            <div>
+              <h3>OpenAI-shaped streaming deltas</h3>
+              <p>Every backend emits chunks shaped like <code>{"choices": [{"delta": {"content": "…"}, "finish_reason": null}]}</code>, so callers stay engine-agnostic.</p>
+            </div>
+          </li>
+          <li>
+            <span class="mark" aria-hidden="true"></span>
+            <div>
+              <h3>Air-gap posture</h3>
+              <p>Non-Docker entry points bind <code>127.0.0.1</code> (<code>python -m server</code>, spawned <code>llama-server</code> / vLLM). The <code>Dockerfile</code> binds the API to <code>0.0.0.0</code> so other containers can reach it. Tests avoid network, and there are no auto-downloads. Relative <code>model_path</code> values resolve against <code>MATRIX_SAFE_MODELS_DIR</code>. OS/firewall egress is still your responsibility.</p>
+            </div>
+          </li>
+          <li>
+            <span class="mark" aria-hidden="true"></span>
+            <div>
+              <h3>CLI, FastAPI, and optional UI</h3>
+              <p><code>run_agent.py</code> is the unified CLI. <code>python -m server</code> serves FastAPI on port&nbsp;8765 with SSE generation. <code>frontend/</code> is a Vite + React editor that talks to that API; <code>scripts/matrix-*.sh</code> check, launch, and shut down the stack.</p>
+            </div>
+          </li>
+          <li>
+            <span class="mark" aria-hidden="true"></span>
+            <div>
+              <h3>Schema-validated agent configs</h3>
+              <p>Each backend validates through Pydantic <code>BackendConfig</code> (paths, ports, and numeric bounds) during <code>initialize()</code>. Agent JSON under <code>config/agents/</code> (for example <code>developer.json</code>) selects <code>backend_target</code> and model settings.</p>
+            </div>
+          </li>
+        </ul>
+        <p class="section-lead" style="margin-top: 1.75rem;">Backend keys registered today:</p>
+        <ul class="role-tags" aria-label="Backend registry keys">
+          <li>llama_cpp_binary</li>
+          <li>llama_cpp_python</li>
+          <li>mlx</li>
+          <li>vllm</li>
+          <li>exllamav2</li>
+          <li>transformers</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <p class="kicker">Architecture</p>
+        <h2 id="how-title">CLI or API → BackendManager → engine.</h2>
+        <p class="section-lead">
+          The control plane is <code>BackendManager</code>. Entry points are the CLI, the localhost FastAPI app, and the optional Vite frontend that calls the API. Engines plug in behind one ABC.
+        </p>
+        <figure class="diagram">
+          <img src="assets/architecture.svg" width="920" height="420" alt="Diagram: run_agent.py CLI, python -m server, and frontend feed BackendManager, which hot-swaps six InferenceBackend adapters." />
+        </figure>
+        <ol class="steps">
+          <li>
+            <h3>Load an agent config</h3>
+            <p>JSON under <code>config/agents/</code> sets <code>backend_target</code>, <code>model_path</code>, and engine knobs. Relative model paths resolve against <code>MATRIX_SAFE_MODELS_DIR</code> (default <code>/Users/Shared/llama/models</code>).</p>
+          </li>
+          <li>
+            <h3>Acquire a backend</h3>
+            <p><code>BackendManager.acquire</code> constructs or reuses the matching registry class, under lock, with LRU eviction when <code>max_resident</code> is exceeded.</p>
+          </li>
+          <li>
+            <h3>Stream tokens</h3>
+            <p><code>generate_stream</code> yields OpenAI-shaped deltas. The FastAPI route wraps that stream as SSE for the frontend; the CLI prints content to stdout.</p>
+          </li>
+          <li>
+            <h3>Swap engines without rewriting callers</h3>
+            <p>Change <code>backend_target</code> in the agent JSON, or pass <code>--backend</code> on the CLI. Optional engine packages stay commented in <code>requirements.txt</code> until you need them.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="start" aria-labelledby="start-title">
+      <div class="wrap">
+        <p class="kicker">Quick start</p>
+        <h2 id="start-title">Install the control plane, then run an agent.</h2>
+        <p class="section-lead">
+          Install from GitHub Releases via <code>install.sh</code>. Core runtime deps are httpx, pydantic, fastapi, and uvicorn. Optional engines stay opt-in. CI exercises Python&nbsp;3.10-3.12 on Ubuntu and macOS. You also need model weights on disk and, for <code>llama_cpp_binary</code>, a built <code>llama-server</code>.
+        </p>
+        <div class="commands">
+          <pre class="command"><code><span class="cmt"># Install the latest release package (Linux / macOS)</span>
+curl -fsSL https://keepdevops.github.io/swarm-matrix-clean/install.sh | bash
+
+<span class="cmt"># Point at local model weights (no auto-download)</span>
+export MATRIX_SAFE_MODELS_DIR=/path/to/models
+
+<span class="cmt"># Optional engines into the install venv</span>
+<span class="cmt"># ~/.swarm-matrix-clean/current/.venv/bin/pip install llama-cpp-python</span>
+<span class="cmt"># ~/.swarm-matrix-clean/current/.venv/bin/pip install mlx-lm              # Apple Silicon</span>
+<span class="cmt"># ~/.swarm-matrix-clean/current/.venv/bin/pip install vllm                # CUDA / ROCm</span>
+<span class="cmt"># ~/.swarm-matrix-clean/current/.venv/bin/pip install exllamav2           # CUDA / ROCm</span>
+<span class="cmt"># ~/.swarm-matrix-clean/current/.venv/bin/pip install transformers torch  # portable path</span></code></pre>
+          <pre class="command"><code><span class="cmt"># CLI from the release package</span>
+matrix-safe --list-backends
+
+matrix-safe -a config/agents/developer.json \
+    --prompt "// fast inverse square root\n"
+
+matrix-safe -a config/agents/developer.json \
+    --backend llama_cpp_python --temperature 0.0</code></pre>
+          <pre class="command"><code><span class="cmt"># Local stack helpers shipped in the release</span>
+matrix-safe-check
+matrix-safe-launch
+matrix-safe-shutdown
+
+<span class="cmt"># Or start the API alone (binds 127.0.0.1:8765)</span>
+matrix-safe-server
+
+<span class="cmt"># Docker: build from an unpacked release that includes Dockerfile</span>
+<span class="cmt"># docker build -t matrix-safe:local .</span>
+<span class="cmt"># docker run --rm -p 8765:8765 -v /path/to/models:/models:ro matrix-safe:local</span></code></pre>
+        </div>
+        <p class="quick-note">
+          Release packages include agent configs such as
+          <code>developer.json</code>, <code>reviewer.json</code>, <code>local-coder.json</code>,
+          <code>local-coder-14b.json</code>, <code>local-mlx.json</code>,
+          <code>docker-gemma2b.json</code>, and <code>docker-coder-14b.json</code>.
+          Full install detail:
+          <a href="https://github.com/keepdevops/swarm-matrix-clean/blob/main/INSTALL.md">INSTALL.md</a>
+          and
+          <a href="https://github.com/keepdevops/swarm-matrix-clean/blob/main/README.md">README.md</a>.
+        </p>
+        <div class="hero-actions" style="margin-top: 1.5rem;">
+          <a class="btn btn-primary" href="https://github.com/keepdevops/swarm-matrix-clean/releases">Releases</a>
+          <a class="btn btn-outline" href="https://github.com/keepdevops/swarm-matrix-clean/blob/main/INSTALL.md">Install guide</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="requirements" aria-labelledby="requirements-title">
+      <div class="wrap">
+        <p class="kicker">Requirements</p>
+        <h2 id="requirements-title">What you need to run it.</h2>
+        <p class="section-lead">
+          Drawn from the project requirements, Dockerfile, CI matrix, and matrix scripts, not a wish list.
+        </p>
+        <ul class="req-list">
+          <li>
+            <strong>Python 3.10+</strong>
+            CI matrix covers 3.10, 3.11, and 3.12. Control-plane packages: httpx, pydantic, fastapi, uvicorn.
+          </li>
+          <li>
+            <strong>Models on disk</strong>
+            Set <code>MATRIX_SAFE_MODELS_DIR</code> (or use absolute <code>model_path</code>). No weights are downloaded by this repo.
+          </li>
+          <li>
+            <strong>Engine-specific extras</strong>
+            <code>llama_cpp_binary</code> needs a <code>llama-server</code> binary (<code>MATRIX_SAFE_LLAMA_SERVER</code> or per-agent <code>llama_server_path</code>). Other backends need their optional packages from <code>requirements.txt</code>.
+          </li>
+          <li>
+            <strong>Optional UI stack</strong>
+            <code>scripts/matrix-1-check.sh</code> expects <code>python3</code>, <code>node</code>, <code>npm</code>, <code>curl</code>, and <code>lsof</code> for the Vite frontend path.
+          </li>
+          <li>
+            <strong>License</strong>
+            Apache License 2.0 , see
+            <a href="https://github.com/keepdevops/swarm-matrix-clean/blob/main/LICENSE">LICENSE</a>.
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="footer-brand" href="#top">
+            <img src="assets/mark.svg" width="28" height="28" alt="" />
+            matrix-safe
+          </a>
+          <p>Air-gapped multi-engine inference scaffolding. Owned by Bret Kuhne, Coficube LLC.</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="https://github.com/keepdevops/swarm-matrix-clean">GitHub repo</a></li>
+          <li><a href="https://github.com/keepdevops/swarm-matrix-clean/releases">Releases</a></li>
+          <li><a href="https://github.com/keepdevops/swarm-matrix-clean/blob/main/README.md">README</a></li>
+          <li><a href="https://github.com/keepdevops/swarm-matrix-clean/blob/main/LICENSE">Apache-2.0</a></li>
+        </ul>
+      </div>
+      <p class="legal">Copyright 2026 Bret Kuhne, Coficube LLC. Apache License 2.0. Part of the Coficube ecosystem.</p>
+    </div>
+  </footer>
+</body>
+</html>
