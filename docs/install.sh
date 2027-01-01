@@ -358,7 +358,7 @@ resolve_llama_release() {
   # Print three lines: tag, asset name, download URL for this PLATFORM.
   local json
   json="$(curl -fsSL "${GITHUB_API}/repos/${LLAMA_CPP_REPO}/releases?per_page=30")"
-  PLATFORM="$PLATFORM" python3 -c '
+  PLATFORM="$PLATFORM" "$PYTHON_BIN" -c '
 import json, os, sys
 platform = os.environ["PLATFORM"]
 suffix = {
